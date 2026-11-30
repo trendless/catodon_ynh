@@ -1,0 +1,936 @@
+#━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Catodon configuration
+#━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+#   ┌──────────────────────────────┐
+#───┘ a boring but important thing └────────────────────────────
+
+#
+# First of all, let me tell you a story that may possibly be
+# boring to you and possibly important to you.
+#
+# Catodon is licensed under the AGPLv3 license. This license is
+# known to be often misunderstood.  Please read the following
+# instructions carefully and select the appropriate option so
+# that you do not negligently cause a license violation.
+#
+
+# --------
+# Option 1: If you host Catodon AS-IS (without any changes to
+#           the source code. forks are not included).
+#
+# Step 1: Congratulations! You don't need to do anything.
+
+# --------
+# Option 2: If you have made changes to the source code (forks
+#           are included) and publish a Git repository of source
+#           code.  There should be no access restrictions on
+#           this repository.  Strictly speaking, it doesn't have
+#           to be a Git repository, but you'll probably use Git!
+#
+# Step 1: Build and run the Catodon server first.
+# Step 2: Open <https://your.catodon.example/admin/settings> in
+#         your browser with the administrator account.
+# Step 3: Enter the URL of your Git repository in the
+#         "Repository URL" field.
+
+# --------
+# Option 3: If neither of the above applies to you.
+#           (In this case, the source code should be published
+#           on the Catodon interface.  IT IS NOT ENOUGH TO
+#           DISCLOSE THE SOURCE CODE WHEN A USER REQUESTS IT BY
+#           E-MAIL OR OTHER MEANS.  If you are not satisfied
+#           with this, it is recommended that you read the
+#           license again carefully.  Anyway, enabling this
+#           option will automatically generate and publish a
+#           tarball at build time, protecting you from
+#           inadvertent license violations. (There is no legal
+#           guarantee, of course.)  The tarball will be generated
+#           from the root directory of your codebase.  So it is
+#           also recommended to check <built/tarball> directory
+#           once after building and before activating the server
+#           to avoid ACCIDENTAL LEAKING OF SENSITIVE INFORMATION.
+#           To prevent certain files from being included in the
+#           tarball, add a glob pattern after line 15 in
+#           <scripts/tarball.mjs>.  DO NOT FORGET TO BUILD AFTER
+#           ENABLING THIS OPTION!)
+#
+# Step 1: Uncomment the following line.
+#
+# publishTarballInsteadOfProvideRepositoryUrl: true
+
+#   ┌────────────────────────┐
+#───┘ Initial Setup Password └─────────────────────────────────────────────────────
+
+# Password to initiate setting up admin account.
+# It will not be used after the initial setup is complete.
+#
+# Be sure to change this when you set up Catodon via the Internet.
+#
+# The provider of the service who sets up Catodon on behalf of the customer should
+# set this value to something unique when generating the Catodon config file,
+# and provide it to the customer.
+#
+# setupPassword: example_password_please_change_this_or_you_will_get_hacked
+
+#   ┌─────┐
+#───┘ URL └─────────────────────────────────────────────────────
+
+# Final accessible URL seen by a user.
+url: https://__DOMAIN__/
+
+# ONCE YOU HAVE STARTED THE INSTANCE, DO NOT CHANGE THE
+# URL SETTINGS AFTER THAT!
+
+#   ┌───────────────────────┐
+#───┘ Port and TLS settings └───────────────────────────────────
+
+#
+# Catodon requires a reverse proxy to support HTTPS connections.
+#
+#                 +----- https://example.tld/ ------------+
+#   +------+      |+-------------+      +----------------+|
+#   | User | ---> || Proxy (443) | ---> | Catodon (3000) ||
+#   +------+      |+-------------+      +----------------+|
+#                 +---------------------------------------+
+#
+#   You need to set up a reverse proxy. (e.g. nginx)
+#   An encrypted connection with HTTPS is highly recommended
+#   because tokens may be transferred in GET requests.
+
+# The port that your Catodon server should listen on.
+port: __PORT__
+# the address to bind to, defaults to "every address"
+# address: '0.0.0.0'
+
+# but we should not listen to "every address" because we really want
+# to only be contactable from the reverse proxy, so we suggest:
+address: '127.0.0.1'
+
+# You can also use UNIX domain socket.
+# socket: /path/to/catodon.sock
+# chmodSocket: '777'
+
+#   ┌─────────────────┐
+#───┘ Trusted proxies └─────────────────────────────────────────
+#
+# Which hops are allowed to set `X-Forwarded-For`, and therefore to decide the
+# client IP that rate limiting, IP logging and moderation tooling all key on.
+# A request arriving from anywhere else is attributed to the address it actually
+# connected from, and its `X-Forwarded-For` is ignored.
+#
+# Accepts a list of IP addresses and CIDR blocks, plus the shorthands
+# `loopback` (127.0.0.0/8, ::1), `linklocal` (169.254.0.0/16, fe80::/10) and
+# `uniquelocal` (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7).
+#
+# Write IPv4 as four decimal numbers without leading zeros, such as `172.16.0.0/12`. A shortened `172.16/12`, a part written with a leading zero or in hexadecimal, and the IPv4-compatible `::a.b.c.d` are refused, because each would be read as an address other than the one you meant: `172.16/12` as 172.0.0.0/12, `010.0.0.1` as 8.0.0.1, `::0.0.0.0/96` as the whole of IPv4. Write an IPv4 address inside IPv6 as `::ffff:a.b.c.d`.
+#
+# The default is the three shorthands above, which covers a proxy on the same
+# host, a Docker bridge network, or a Kubernetes pod network. Narrow it to your
+# actual proxy if you can:
+#
+#trustedProxies:
+#  - '127.0.0.1'
+#  - '::1'
+#
+# If your proxy connects from a public address — a CDN or a load balancer in
+# another network — you MUST list it here. This applies to EVERY hop, not just
+# the one nearest the server: a CDN in front of a local nginx still has to be
+# listed, or the chain stops at the CDN and every visitor is recorded as it.
+# They then all share a single rate-limit bucket, and one user tripping a limit
+# locks out everyone.
+#
+# The server logs a warning naming the address it stopped at whenever it has to
+# discard forwarded hops, so this shows up in the log rather than as
+# unexplained 429s. That warning also fires when a client simply made up an
+# `X-Forwarded-For` and the server correctly ignored it, which is harmless —
+# the address in the message tells you which you are looking at. The same one
+# every time is a proxy you need to list; a different one each time is junk
+# being discarded as intended.
+#
+# Any entry that is not a valid address, CIDR block or shorthand is a fatal
+# error at startup rather than a warning, so a typo cannot silently leave you
+# with a wider or narrower boundary than you wrote.
+#
+# Setting this to `true` trusts every caller, which was the behaviour before
+# this option existed. Anyone able to reach the server can then choose their
+# own IP: they can evade their own rate limits, and can fill and hold another
+# person's bucket by sending that person's address. Only use it if you are
+# certain the backend is unreachable except through your proxy.
+#
+#trustedProxies: true
+#
+# `0.0.0.0/0` is accepted and means the same thing for IPv4 only, if you want
+# trust-all on one family while leaving real IPv6 peers untrusted. It logs the
+# same warning as `true`.
+#
+# `::/0` is the mirror image: it trusts every IPv6 peer and no IPv4 peer, not even one that a `::` listener reports as `::ffff:a.b.c.d`, and it logs the same warning.
+#
+# An IPv6 range only reaches IPv4 peers when it is written as an IPv4-mapped range, `::ffff:a.b.c.d/n`, and its prefix then counts over all 128 bits: `::ffff:172.18.0.0/112` is 172.18.0.0/16, and `::ffff:0:0/96` is the whole of IPv4, which logs the warning too. A mapped range shorter than /96, such as `::ffff:172.18.0.0/16`, would match nothing at all, so it is refused at startup. Writing the IPv4 range itself, here `172.18.0.0/16`, is simpler and covers the mapped spelling of the same addresses as well.
+#
+# If a proxy writes the client's port into `X-Forwarded-For`, it must put an IPv6 address in brackets, as in `[2001:db8::1]:54321`. Written bare, `2001:db8::1:443` is itself a valid address, a different one, and is read as that address. A hop between two of your proxies must be written without its port: `10.0.0.2:1234` matches no entry here, so the chain stops at it and everyone behind that proxy is recorded as it.
+#
+# Two deployment requirements this setting depends on, whatever you set it to:
+#
+#   1. Your edge proxy must OVERWRITE `X-Forwarded-For`, not append to it.
+#      nginx: use `proxy_set_header X-Forwarded-For $remote_addr;`
+#      NOT `$proxy_add_x_forwarded_for`, which keeps whatever the client sent
+#      and appends the real address after it.
+#      Appending is not always exploitable — the address is read right to left
+#      and the walk stops at the first untrusted hop, so a value injected by a
+#      client on the public internet is normally discarded. It becomes
+#      exploitable as soon as a client's own address falls inside a trusted
+#      range: with the default `uniquelocal`, a visitor from 10.0.0.0/8 or
+#      192.168.0.0/16 (a VPN, an office LAN, another container) is trusted as
+#      a hop, so the value it injected is read as the client IP. Overwriting
+#      removes the question entirely.
+#   2. The backend must not be reachable directly. Bind it to localhost (see
+#      `address` above) or a socket, or firewall the port. If a client can
+#      connect to it without passing the proxy, none of the above holds --
+#      it simply connects as its own trusted-or-not peer and the proxy's
+#      header rewriting never happens.
+
+#   ┌──────────────────────────┐
+#───┘ PostgreSQL configuration └────────────────────────────────
+
+db:
+  host: localhost
+  port: 5432
+
+  # Database name
+  db: __DB_NAME__
+
+  # Auth
+  user: __DB_USER__
+  pass: __DB_PWD__
+
+  ## Log a warning to the server console if any query takes longer than this to complete.
+  ## Measured in milliseconds; set to 0 to disable. (default: 300)
+  #slowQueryThreshold: 300
+
+  # If false, then query results will be cached in Valkey.
+  # If true (default), then queries will not be cached.
+  # This will reduce database load at the cost of increased Valkey traffic and risk of bugs and unpredictable behavior.
+  #disableCache: false
+
+  # Extra Connection options
+  #extra:
+  #  ssl: true
+  #  # Set a higher value if you have timeout issues during migration
+  #  statement_timeout: 10000
+  #  # Catodon connects with `-c jit=off`. Timeline queries carry enough filtering
+  #  # subplans that PostgreSQL costs them into JIT territory, and the compile time
+  #  # (seconds) dwarfs the query (milliseconds) on every request. Anything you set
+  #  # here is kept and `-c jit=off` is appended to it, so other flags are safe;
+  #  # Catodon steps aside only if you mention `jit` yourself.
+  #  #
+  #  # `options` is ONE key -- pick a single value for it, not both lines below:
+  #  #   '-c jit=on'  keep JIT on
+  #  #   ''           send no `options` parameter at all, for a pooler that rejects
+  #  #                it (PgBouncer without `ignore_startup_parameters = options`,
+  #  #                or RDS Proxy, which has no equivalent). Then turn JIT off on
+  #  #                the server with `ALTER DATABASE <name> SET jit = off`.
+  #  options: '-c jit=on'
+
+  # node-postgres pool sizing. If unset, node-postgres defaults `max` to 10 --
+  # PER DataSource. Catodon opens one DataSource for every
+  # NestFactory.createApplicationContext() call (see boot/common.ts): one for
+  # server() (HTTP + admin daemons) and a SEPARATE one for jobQueue(). How
+  # many total server()/jobQueue() calls you get depends on your clustering
+  # mode (see boot/master.ts) -- clusterLimit is only consulted when
+  # clustering is enabled (the default; MK_DISABLE_CLUSTERING is unset):
+  #   - Default (clustering enabled, no MK_ONLY_SERVER/MK_ONLY_QUEUE):
+  #     master calls server() (1 context), and each of clusterLimit forked
+  #     workers calls jobQueue() (1 context each) => (1 + clusterLimit)
+  #     total contexts/pools. This is the case the "20 connections" example
+  #     below assumes.
+  #   - Clustering enabled AND MK_ONLY_QUEUE set: master ALSO calls
+  #     jobQueue() instead of server() (see boot/master.ts), and each of
+  #     clusterLimit forked workers also calls jobQueue() => (1 +
+  #     clusterLimit) contexts/pools again, but all running jobQueue() --
+  #     no server() context exists in this mode.
+  #   - MK_DISABLE_CLUSTERING set: clusterLimit is IGNORED (not read at
+  #     all). One process calls server() then jobQueue() in sequence =>
+  #     always exactly 2 contexts/pools, regardless of clusterLimit's value.
+  #   - MK_DISABLE_CLUSTERING set AND MK_ONLY_SERVER (or MK_ONLY_QUEUE) set:
+  #     one process calls only server() (or only jobQueue()) => 1
+  #     context/pool.
+  #   - Clustering enabled AND MK_ONLY_SERVER set: the master calls neither
+  #     (it only forks); each of clusterLimit workers calls server() =>
+  #     clusterLimit contexts/pools (0 if clusterLimit were 0, but
+  #     clusterLimit: 0 with clustering enabled is a fatal boot error, see
+  #     clusterLimit below).
+  # One-off CLI/migration invocations also open their own DataSource, but run
+  # standalone, not concurrently with the server -- they don't add to the
+  # steady-state total below, just don't run one against an already-saturated
+  # pool.
+  # For the default topology, effective steady-state connection count is
+  # roughly:
+  #   max * (1 + clusterLimit)
+  # With the default clusterLimit of 1 and the node-postgres default of
+  # max: 10, that's already up to 20 connections. Size `max` against your
+  # Postgres `max_connections` (Postgres default: 100) divided by however
+  # many contexts your actual clustering mode produces (see above), and
+  # leave headroom for psql sessions, other services, and replicas.
+  # To tell whether `max` is too small, read the `db` log: each process logs
+  # "Postgres pool master: peak N/max connections, peak N waiting, ..." once
+  # an hour (and the same per replica), and warns "Postgres pool ... is
+  # saturated" when queries have queued for a free connection in two 5-second
+  # samples running. Raise `max` only if waiting shows up there.
+  # Example for a small instance (see the "Small instance" section below):
+  #extra:
+  #  max: 5
+  #  idleTimeoutMillis: 30000
+
+
+dbReplications: false
+
+# You can configure any number of replicas here
+#dbSlaves:
+#  -
+#    host:
+#    port:
+#    db:
+#    user:
+#    pass:
+#  -
+#    host:
+#    port:
+#    db:
+#    user:
+#    pass:
+
+#   ┌──────────────────────┐
+#───┘ Valkey configuration └────────────────────────────────────
+
+# Catodon ships, tests and recommends Valkey as its in-memory store.
+# These keys keep their `redis` names, and Valkey speaks the same
+# protocol, so an existing Redis server still works here — but Catodon
+# does not test Redis, and a future Redis release may not.
+redis:
+  host: localhost
+  port: 6379
+  #family: 0  # 0=Both, 4=IPv4, 6=IPv6
+  #pass: example-pass
+  #prefix: example-prefix
+  db: __REDIS_DB__
+  # You can specify more ioredis options...
+  #username: example-username
+
+#redisForPubsub:
+#  host: localhost
+#  port: 6379
+#  #family: 0  # 0=Both, 4=IPv4, 6=IPv6
+#  #pass: example-pass
+#  #prefix: example-prefix
+#  #db: 1
+#  # You can specify more ioredis options...
+#  #username: example-username
+
+#redisForJobQueue:
+#  host: localhost
+#  port: 6379
+#  #family: 0  # 0=Both, 4=IPv4, 6=IPv6
+#  #pass: example-pass
+#  #prefix: example-prefix
+#  #db: 1
+#  # You can specify more ioredis options...
+#  #username: example-username
+
+#redisForTimelines:
+#  host: localhost
+#  port: 6379
+#  #family: 0  # 0=Both, 4=IPv4, 6=IPv6
+#  #pass: example-pass
+#  #prefix: example-prefix
+#  #db: 1
+#  # You can specify more ioredis options...
+#  #username: example-username
+
+#redisForReactions:
+#  host: localhost
+#  port: 6379
+#  #family: 0  # 0=Both, 4=IPv4, 6=IPv6
+#  #pass: example-pass
+#  #prefix: example-prefix
+#  #db: 1
+#  # You can specify more ioredis options...
+#  #username: example-username
+
+#redisForRateLimit:
+#  host: localhost
+#  port: 6379
+#  #family: 0  # 0=Both, 4=IPv4, 6=IPv6
+#  #pass: example-pass
+#  #prefix: example-prefix
+#  #db: 1
+#  # You can specify more ioredis options...
+#  #username: example-username
+
+#   ┌───────────────────────────────┐
+#───┘ Fulltext search configuration └─────────────────────────────
+
+# These are the setting items for the full-text search provider.
+fulltextSearch:
+  # You can select the ID generation method.
+  # - sqlLike (default)
+  #   Use SQL-like search.
+  #   This is a standard feature of PostgreSQL, so no special extensions are required.
+  #   On large federated instances this can be slow for note text search. Catodon
+  #   may maintain a pg_trgm note text index to accelerate it; account for that
+  #   disk cost, or switch to Meilisearch, PGroonga, or sqlTsvector before
+  #   removing the trigram index manually.
+  # - sqlPgroonga
+  #   Use pgroonga.
+  #   You need to install pgroonga and configure it as a PostgreSQL extension.
+  #   In addition to the above, you need to create a pgroonga index on the text column of the note table.
+  #   see: https://pgroonga.github.io/tutorial/
+  # - sqlTsvector
+  #   Use Postgres tsvectors.
+  #   You need to create a generated column and index on the note table to use this, followed by an ANALYZE on the table. Beware, this will take a while to be created and the database will remain locked during this process.
+  #   This also enables advanced search syntax, see documentation of websearch_to_tsquery: https://www.postgresql.org/docs/current/textsearch-controls.html#TEXTSEARCH-PARSING-QUERIES
+  #   Support for multiple languages is currently rather poor and will be improved once post languages become a feature.
+  #
+  #   Example to set up tsvectors for an English instance:
+  #   ALTER TABLE note ADD COLUMN tsvector_embedding tsvector GENERATED ALWAYS AS ( to_tsvector('english', COALESCE(text, '') || ' ' || COALESCE(cw, '') || ' ' || COALESCE(name, ''))) STORED;
+  #   CREATE INDEX vector_idx ON note USING GIN (tsvector_embedding);
+  #   ANALYZE note;
+  #
+  #   Note: You can opt to use a different dictionary for better results if your main instance language is not English.
+  #   To get a list, use "SELECT cfgname FROM pg_ts_config;" and replace 'english' with the desired dictionary name.
+  # - meilisearch
+  #   Use Meilisearch.
+  #   You need to install Meilisearch and configure.
+  provider: sqlLike
+
+# For Meilisearch settings.
+# If you select "meilisearch" for "fulltextSearch.provider", it must be set.
+# You can set scope to local or global (default value)
+# (include notes from remote).
+# Existing notes are automatically backfilled when the note index is empty.
+# Set backfillMode to "always" once if you need to fill an already partially indexed note index.
+
+#meilisearch:
+#  host: localhost
+#  port: 7700
+#  apiKey: ''
+#  ssl: true
+#  index: ''
+#  scope: global
+#  typoTolerance: false
+#  backfillMode: empty
+
+#   ┌───────────────┐
+#───┘ ID generation └───────────────────────────────────────────
+
+# You can select the ID generation method.
+# You don't usually need to change this setting, but you can
+# change it according to your preferences.
+
+# Available methods:
+# aid ... Short, Millisecond accuracy
+# aidx ... Millisecond accuracy
+# meid ... Similar to ObjectID, Millisecond accuracy
+# ulid ... Millisecond accuracy
+# objectid ... This is left for backward compatibility
+
+# ONCE YOU HAVE STARTED THE INSTANCE, DO NOT CHANGE THE
+# ID SETTINGS AFTER THAT!
+
+id: 'aidx'
+
+#   ┌────────────────┐
+#───┘ Error tracking └──────────────────────────────────────────
+
+# Sentry is available for error tracking.
+# See the Sentry documentation for more details on options.
+
+# NOTE: Catodon's Sentry integration DEFAULTS tracesSampleRate and
+# profileSessionSampleRate to 1.0 (100% tracing, every process profiling while
+# a span is active) in core/telemetry/adapters/SentryTelemetryAdapter.ts, but
+# `options` below is spread in AFTER those defaults, so you CAN override both
+# from here. Profiling in particular has a real CPU/memory cost per request --
+# on a small instance, set these explicitly rather than relying on the 100%
+# default (0.1 below is illustrative, not load-test-derived; pick a rate that
+# matches how much tracing data you actually want to pay for).
+# profileSessionSampleRate is the share of processes that profile; Sentry 11
+# removed profilesSampleRate, and a value still set under that name is used
+# as profileSessionSampleRate.
+# Catodon also sets `dataCollection` so that Sentry does not collect request
+# bodies, cookies, user details, client IP addresses, database query parameters
+# or queue job data, as before Sentry 11. Whatever you set here is merged over
+# those categories, so name only the one you want to collect more of. A category
+# whose value is itself an object, such as `httpHeaders`, is replaced as a whole,
+# so the part you leave out goes back to Sentry's default, which collects.
+#sentryForBackend:
+#  enableNodeProfiling: true
+#  options:
+#    dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0'
+#    tracesSampleRate: 0.1
+#    profileSessionSampleRate: 0.1
+#    # Catodon keeps Sentry's trace headers (`sentry-trace` / `baggage`) off every
+#    # outbound request, so they are never sent to remote ActivityPub servers or to
+#    # the hosts behind URL previews and webhooks. List internal URL patterns here to
+#    # propagate traces to trusted services you also run. An empty list is the default;
+#    # a broad pattern restores Sentry's own behaviour of propagating to everything.
+#    #tracePropagationTargets:
+#    #  - 'internal-service.example'
+
+#sentryForFrontend:
+#  vueIntegration:
+#    tracingOptions:
+#      trackComponents: true
+#  browserTracingIntegration:
+#  replayIntegration:
+#  options:
+#    dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0'
+
+#   ┌─────────────────────┐
+#───┘ Other configuration └─────────────────────────────────────
+
+# Whether disable HSTS
+#disableHsts: true
+
+# Number of forked worker processes, IN ADDITION TO the master process.
+# The master process runs the HTTP server; each forked worker runs the job
+# queue. So the default of 1 here means 2 Node processes total (master +
+# 1 worker), and each is a separate --max-old-space-size budget -- see the
+# heap-sizing note next to NODE_OPTIONS in compose_example.yml.
+# Set the MK_DISABLE_CLUSTERING environment variable instead if you want a
+# single combined process (server + queue in one, no forking) -- see the
+# "Small instance" section below.
+#clusterLimit: 1
+
+# Job concurrency per worker (a queue "worker" here is bullmq's internal
+# concurrency, not the clusterLimit process above -- these numbers apply
+# within whichever process is running the job queue).
+# These control federation throughput; they are NOT a 1:1 memory cost. In
+# particular deliverJobConcurrency is dominated by outbound HTTP delivery,
+# which is I/O-bound -- most of those "128 concurrent jobs" are idle sockets
+# waiting on a remote server, not 128x the memory of one job. Don't cut
+# deliverJobConcurrency to match CPU count the way you might for CPU-bound
+# work; on a small/low-power instance a floor of ~32 is more appropriate
+# than the low-double-digits values that make sense for inbox/relationship,
+# and going much lower will visibly lag outbound federation (followers
+# see your posts late).
+# inboxJobConcurrency and relationshipJobConcurrency do real CPU/DB work per
+# job (AP object validation, DB writes), so they scale more directly with
+# CPU/DB headroom; the defaults below are conservative already.
+#
+# These are tuning knobs, not one-shot settings -- if you lower them, watch
+# whether you've gone too low: the admin queue dashboard (or
+# QueueStatsService/the queue length API) reports waiting/delayed job counts
+# and active job age. Growing "waiting" counts or old "delayed" jobs mean
+# concurrency is now the bottleneck, not the value chosen for safety.
+#deliverJobConcurrency: 128
+#inboxJobConcurrency: 16
+#relationshipJobConcurrency: 16
+# What's relationshipJob?:
+#  Follow, unfollow, block and unblock(ings) while following-imports, etc. or account migrations.
+
+# Job rate limiter
+#deliverJobPerSec: 128
+#inboxJobPerSec: 32
+#relationshipJobPerSec: 64
+
+# Job attempts
+#deliverJobMaxAttempts: 12
+#inboxJobMaxAttempts: 8
+
+#   ┌─────────────────────────────────┐
+#───┘ Small instance (low-memory) tuning └──────────────────────────
+#
+# A worked-example preset for running Catodon on a small/low-memory host
+# (roughly 2GB-4GB RAM). These are reasoned starting points based on how the
+# relevant subsystems behave, NOT load-test-measured numbers -- treat them as
+# a place to start, then adjust using the "how to tell you've gone too far"
+# notes below each knob. Nothing here requires code changes; every setting
+# already exists.
+#
+# 1) Fewer Node processes.
+# Either keep clusterLimit at its default of 1 (master + 1 worker = 2
+# processes), or set the MK_DISABLE_CLUSTERING environment variable (see
+# packages/backend/src/env.ts) to run a single combined process instead
+# (server + queue together, no forking). MK_DISABLE_CLUSTERING trades away
+# the ability to have the master restart a crashed worker, and it DOES halve
+# your Node PROCESS count -- both processes collapse into one, so you go
+# from 2 event loops to 1, and drop the fixed per-process overhead of a
+# second V8 runtime and a second copy of loaded modules. What it does NOT
+# reduce is your Postgres connection count: the same two NestFactory
+# application contexts (server() + jobQueue(), see the db.extra note above)
+# still run, each still opening its own DataSource/pool -- they just now
+# share one process/event loop instead of running in two. Size
+# NODE_OPTIONS's --max-old-space-size in compose_example.yml against
+# whichever process count you end up with.
+#clusterLimit: 1
+
+# 2) Bound the Postgres pool per DataSource. See the extended comment next
+# to `db.extra` above for exactly how many DataSources/pools your chosen
+# clustering mode produces -- it depends on clusterLimit, MK_DISABLE_CLUSTERING,
+# and MK_ONLY_SERVER/MK_ONLY_QUEUE together, not clusterLimit alone.
+#   (set under the top-level `db:` block, not here)
+#   db:
+#     extra:
+#       max: 5
+#       idleTimeoutMillis: 30000
+
+# 3) Queue concurrency: keep deliver near its default, trim inbox/relationship.
+# deliverJobConcurrency is I/O-bound (see the extended note above) -- do not
+# cut it to match a small CPU count, that will visibly lag outbound
+# federation. ~32 is a reasonable floor; the values below keep deliver
+# higher and only trim the CPU/DB-bound queues.
+#deliverJobConcurrency: 32
+#inboxJobConcurrency: 8
+#relationshipJobConcurrency: 8
+#deliverJobPerSec: 32
+#inboxJobPerSec: 16
+#relationshipJobPerSec: 32
+# Watch the admin queue dashboard (or QueueStatsService) after changing
+# these: rising "waiting" counts or old "delayed" jobs mean you've cut a
+# value too far for your actual load, not that lower is always safer.
+
+# 4) Performance page toggles (Control Panel -> Performance,
+# packages/frontend/src/pages/admin/performance.vue). These are runtime
+# toggles stored in instance meta (see models/Meta.ts), not config-file
+# options -- there's nothing to set here in this YAML file. Defaults and
+# actual effects differ per toggle; read before flipping any of them:
+#   - "Investigate server performance" (enableServerMachineStats, DEFAULT
+#     OFF already): samples CPU/memory/network for the admin dashboard
+#     graph only (ServerStatsService.start() no-ops if this is off). Purely
+#     a dashboard feature -- nothing to gain by touching it on a small
+#     instance since it's already off by default.
+#   - "Generate identicons" (enableIdenticonGeneration, default ON):
+#     user-facing, not dashboard-only. When off, every account without a
+#     custom avatar gets a shared static fallback image
+#     (/static-assets/avatar.png) instead of a generated identicon (see
+#     ServerService.ts). Saves per-request CPU for identicon rendering at
+#     the cost of every avatar-less user looking the same.
+#   - "Show charts for remote users" (enableChartsForRemoteUser, default
+#     ON): gates whether per-remote-user chart data is recorded at all
+#     during note creation (see NoteCreateService.ts), not just whether a
+#     chart is displayed. Off means less write-amplification per remote
+#     note, at the cost of losing that data going forward (not just hiding
+#     it retroactively).
+#   - "Update statistics for federated instances" (enableStatsForFederatedInstances,
+#     default ON): similarly gates per-instance stat updates during inbox
+#     processing and note creation (InboxProcessorService.ts,
+#     NoteCreateService.ts), not just dashboard rendering.
+#   - "Show charts for federated instances" (enableChartsForFederatedInstances,
+#     default ON): same category as the two above.
+# The three chart/stats toggles are reasonable to turn off on a small
+# instance if you don't need that historical data -- they trade a small
+# amount of per-request DB/chart-buffer work for losing granular federation
+# stats. enableIdenticonGeneration is a real user-facing trade-off, not a
+# pure performance knob -- turn it off only if you're fine with shared
+# fallback avatars.
+
+# 5) MK_NO_DAEMONS environment variable (packages/backend/src/env.ts).
+# CAUTION: this disables MORE than queue statistics -- read the full list
+# before setting it. It gates every daemon started in the `server()` branch
+# of boot/common.ts:
+#   - QueueStatsService: polls job counts every 10 seconds and opens 2
+#     long-lived BullMQ QueueEvents (Valkey) connections, purely to feed the
+#     admin dashboard's live queue chart. Safe to lose if nobody watches
+#     that chart.
+#   - ServerStatsService: also just feeds an admin dashboard graph (and
+#     additionally self-gates on the enableServerMachineStats toggle below,
+#     so it's often already inactive).
+#   - RssFeedFetchService: fetches subscribed RSS feeds on a timer and
+#     cleans up old entries. Disabling this SILENTLY STOPS RSS feed
+#     ingestion for every user's RSS timeline/widget -- a functional,
+#     user-visible feature, not just a stats display.
+#   - LemmyEmojiSyncService: syncs custom emoji from Lemmy/PieFed instances
+#     AND periodically refreshes follower/post counts for known remote
+#     forum (Group actor) accounts. Disabling this stops both -- emoji sync
+#     stalls and forum follower/post counts go stale.
+# Trade-off: MK_NO_DAEMONS only makes sense if you don't use RSS feeds and
+# don't federate with forum software (Lemmy/NodeBB/PieFed), AND you don't
+# mind a static admin queue chart. On an instance using either feature, this
+# will look like those features silently broke, not like a performance
+# tuning knob. Prefer leaving it unset and using the narrower toggles in (4)
+# and the Sentry/concurrency settings elsewhere in this section instead.
+
+# Do NOT set db.disableCache: false (i.e. do NOT turn on the TypeORM/Valkey
+# query cache) as a way to cut DB load on a small instance. See the
+# cache-invalidation warning next to `disableCache` above -- it trades
+# reduced DB load for increased Valkey traffic and correctness risk, and is
+# disabled by default for a reason.
+
+#   ┌────────────────────────────────────┐
+#───┘ end of small instance tuning section └────────────────────────
+
+# Local address used for outgoing requests
+#outgoingAddress: 127.0.0.1
+
+# IP address family used for outgoing request (ipv4, ipv6 or dual)
+#outgoingAddressFamily: ipv4
+
+# Amount of characters that can be used when writing notes. Longer notes will be rejected. (minimum: 1)
+#maxNoteLength: 3000
+# Amount of characters that will be saved for remote notes. Longer notes will be truncated to this length. (minimum: 1)
+#maxRemoteNoteLength: 100000
+# Amount of characters that can be used when writing content warnings. Longer warnings will be rejected. (minimum: 1)
+#maxCwLength: 500
+# Amount of characters that will be saved for remote content warnings. Longer warnings will be truncated to this length. (minimum: 1)
+#maxRemoteCwLength: 5000
+# Amount of characters that can be used when writing media descriptions (alt text). Longer descriptions will be rejected. (minimum: 1)
+#maxAltTextLength: 20000
+# Amount of characters that will be saved for remote media descriptions (alt text). Longer descriptions will be truncated to this length. (minimum: 1)
+#maxRemoteAltTextLength: 100000
+
+# Proxy for HTTP/HTTPS
+#
+# `proxy` accepts only an HTTP/HTTPS proxy URL (an HTTP CONNECT proxy).
+# SOCKS proxies are not supported.
+#
+# IMPORTANT: When a proxy is configured, Catodon does NOT check whether
+# the destination of outgoing requests (remote ActivityPub objects,
+# media proxy, URL previews, file uploads from URL, webhooks, push
+# notifications, etc.) is a private / loopback / link-local address,
+# because the connection is made to the proxy rather than to the
+# destination itself.
+# `allowedPrivateNetworks` is also not applied to proxied requests.
+# In that case, filtering of destinations is entirely delegated to the
+# proxy, so you MUST configure the proxy to deny access to internal
+# networks (e.g. RFC 1918, loopback, link-local, and cloud metadata
+# addresses such as 169.254.169.254).
+# Hosts listed in `proxyBypassHosts` are connected to directly without
+# going through the proxy. Depending on the type of request, Catodon's
+# own private address check may not be applied to these connections,
+# so only list hosts you trust here.
+#
+#proxy: http://127.0.0.1:3128
+
+proxyBypassHosts:
+  - api.deepl.com
+  - api-free.deepl.com
+  - www.recaptcha.net
+  - hcaptcha.com
+  - challenges.cloudflare.com
+
+# Proxy for SMTP/SMTPS
+# Only an HTTP/HTTPS proxy is supported here. SOCKS would need a module that
+# Catodon does not install.
+#proxySmtp: http://127.0.0.1:3128   # use HTTP/1.1 CONNECT
+
+# Path to the directory that uploaded media will be saved to
+# Defaults to a folder called "files" in the Catodon directory
+#mediaDirectory: /var/lib/catodon
+
+# How this server was installed, shown on the Control Panel's Updates page so that it can print
+# the commands for the right method. Either "container" or "source". Leave it unset to detect it:
+# Docker's and Podman's marker files, or a container runtime in the cgroup of PID 1, mean
+# "container", and a Linux server with neither means "source". Set it when detection is wrong.
+#installMethod: source
+
+# Media Proxy
+# Reference Implementation: https://github.com/misskey-dev/media-proxy
+# * Deliver a common cache between instances
+# * Perform image compression (on a different server resource than the main process)
+#mediaProxy: https://example.com/proxy
+
+# Proxy remote files. Without this line it is off.
+# Proxy remote files by this instance or mediaProxy to prevent remote files from running in remote domains.
+proxyRemoteFiles: true
+
+# Movie Thumbnail Generation URL
+# There is no reference implementation.
+# For example, Catodon will point to the following URL:
+#   https://example.com/thumbnail.webp?thumbnail=1&url=https%3A%2F%2Fstorage.example.com%2Fpath%2Fto%2Fvideo.mp4
+#videoThumbnailGenerator: https://example.com
+
+# Optional media conversion support for MKV/HEVC/video uploads.
+# This is disabled unless both paths are explicitly configured.
+# ffmpeg needs the libx264 and aac encoders. Conversions run while the upload
+# waits, at most maxConcurrentConversions at a time per process (default 2).
+# See docs/install.md.
+#mediaConversion:
+#  ffmpegPath: /usr/bin/ffmpeg
+#  ffprobePath: /usr/bin/ffprobe
+
+# Sign outgoing ActivityPub GET request (default: true)
+signToActivityPubGet: true
+# Sign outgoing ActivityPub Activities (default: true)
+# Linked Data signatures are cryptographic signatures attached to each activity to provide proof of authenticity.
+# When using authorized fetch, this is often undesired as any signed activity can be forwarded to a blocked instance by relays and other instances.
+# This setting allows admins to disable LD signatures for increased privacy, at the expense of fewer relayed activities and additional inbound fetch (GET) requests.
+attachLdSignatureForRelays: true
+
+# For security reasons, uploading attachments from the intranet is prohibited,
+# but exceptions can be made from the following settings. Default value is "undefined".
+# Read changelog to learn more (Improvements of 12.90.0 (2021/09/04)).
+# Some example configurations:
+allowedPrivateNetworks:
+#  # Allow connections to 127.0.0.1 on any port
+#  - '127.0.0.1/32'
+#  # Allow connections to 127.0.0.* on any port
+#  - '127.0.0.1/24'
+#  # Allow connections to 127.0.0.1 on any port
+  - '127.0.0.1'
+#  # Allow connections to 127.0.0.1 on any port
+#  - network: '127.0.0.1'
+#  # Allow connections to 127.0.0.1 on port 80
+#  - network: '127.0.0.1'
+#    ports: [80]
+#  # Allow connections to 127.0.0.1 on port 80 or 443
+#  - network: '127.0.0.1'
+#    ports:
+#      - 80
+#      - 443
+
+#customMOTD: ['Hello World', 'The cats rule all', 'Meow']
+
+# Disable automatic redirect for ActivityPub object lookup. (default: false)
+# This is a strong defense against potential impersonation attacks if the viewer instance has inadequate validation.
+# However it will make it impossible for other instances to lookup third-party user and notes through your URL.
+#disallowExternalApRedirect: true
+
+# Upload or download file size limits (bytes)
+#maxFileSize: 262144000
+
+# timeout (in milliseconds) and maximum size for imports (e.g. note imports)
+#import:
+#  downloadTimeout: 30000
+#  maxFileSize: 262144000
+#  # Ceiling for the account-data import upload itself (Settings > Data &
+#  # storage: notes/following/muting/blocking/user-lists/antennas). Separate from
+#  # maxFileSize above and from the per-role drive size policy, since these
+#  # files are transient job input, not durable drive assets — a Mastodon
+#  # export ZIP with media can legitimately be much larger than an avatar or
+#  # attachment. Default: 1GB.
+#  maxImportFileSize: 1073741824
+
+# PID File of master process
+#pidFile: /tmp/misskey.pid
+
+# CHMod-style permission bits to apply to uploaded files.
+# Permission bits are specified as a base-8 string representing User/Group/Other permissions.
+# This setting is only useful for custom deployments, such as using a reverse proxy to serve media.
+#filePermissionBits: '644'
+
+# Log settings
+# logging:
+#   # Console output format. "json" writes one JSON object per line, which is what a log
+#   # collector wants; "pretty" is the human-readable form and stays the default.
+#   # Note: "json" carries the message, structured attributes and the serialised error,
+#   # but not the free-form second argument some older log calls still pass — that value
+#   # is not redacted, so it stays out of the machine-readable stream. Call sites are
+#   # being moved over to structured attributes; until one is, run "pretty" to see it.
+#   #format: pretty
+#   # Minimum level for every logger. Defaults to info in production and debug otherwise.
+#   #level: info
+#   # Per-logger-name overrides. The longest matching prefix wins, so a specific name
+#   # beats a general one, and "off" silences a domain entirely.
+#   #domains:
+#   #  core.boot: info
+#   #  queue: error
+#   #  queue.deliver: debug
+#   #  db.sql: off
+#   # HTTP access log. Nothing is written unless a status class is listed here.
+#   #access:
+#   #  statusClasses:
+#   #    - '4xx'
+#   #    - '5xx'
+#   #  # Request and response bodies. Keys that look like credentials are redacted, but
+#   #  # this still writes user content to the log, so it is refused in production and
+#   #  # should only be turned on while debugging.
+#   #  bodies:
+#   #    request: false
+#   #    response: false
+#   #    # 16 KiB by default, 128 KiB at most.
+#   #    maxBytes: 16384
+#   sql:
+#     # Outputs query parameters during SQL execution to the log.
+#     # default: false
+#     enableQueryParamLogging: false
+#     # Disable query truncation. If set to true, the full text of the query will be output to the log.
+#     # default: false
+#     disableQueryTruncation: false
+#   # Shows debug log messages after instance startup. To capture earlier debug logs, set the MK_VERBOSE environment variable.
+#   # default: false in production, true otherwise.
+#   #verbose: false
+
+# Settings for the activity logger, which records inbound activities to the database.
+# Disabled by default due to the large volume of data it saves.
+#activityLogging:
+  # Log activities to the database (default: false)
+  #enabled: false
+
+  # Save the activity before processing, then update later with the results.
+  # This has the advantage of capturing activities that cause a hard-crash, but doubles the number of queries used.
+  # Default: false
+  #preSave: false
+
+  # How long to save each log entry before deleting it.
+  # Default: 2592000000 (1 week)
+  #maxAge: 2592000000
+
+# Transparently compress every websocket message on clients that support it.
+# Trades server CPU usage for reduced bandwidth usage and a faster frontend on the client.
+# If you're not using jemalloc, this may cause memory fragmentation and performance issues! (https://www.npmjs.com/package/ws#websocket-compression)
+# jemalloc is used by default in the Catodon Docker image and may be set up manually otherwise: https://github.com/jemalloc/jemalloc/wiki/getting-started
+websocketCompression: false
+
+# Inject arbitrary HTML tags to customize Catodon without having to fork it
+#customHtml:
+#  head: |
+#    <!-- The possibilities are limitless! -->
+#    <script>console.log("Hello, world!")</script>
+#    <style>.whatever { color: red; }</style>
+#    <link rel="stylesheet" href="https://example.com/styles.css">
+
+# Digital Asset Links statements served at /.well-known/assetlinks.json, which
+# let a Trusted Web Activity Android app render this instance fullscreen instead
+# of falling back to a browser with a visible URL bar.
+#
+# This is on by default and needs no action from you: once the official Catodon
+# Android app is published, upgrading picks up its association automatically.
+# Until then the route answers 404, because the official app's signing
+# fingerprint does not exist yet and a statement naming the wrong one fails
+# verification exactly as a missing one does.
+#androidApp:
+#  # Set to false to stop serving assetlinks.json even once the official app
+#  # ships (404).
+#  enabled: true
+#  # Point the official entry at your own fork's app *instead*. Both fields go
+#  # together — setting one without the other is a fatal error at startup, so a
+#  # half-written override cannot silently publish your fingerprint against the
+#  # official package name, or your package name against a key it was not
+#  # signed with.
+#  #packageName: com.example.myfork
+#  #sha256CertFingerprints:
+#  #  - AA:BB:CC:...
+#  # Or associate your fork's app *alongside* the official one. Each entry is a
+#  # separate app; listing extra fingerprints above would instead claim they all
+#  # sign the same package.
+#  #additionalApps:
+#  #  - packageName: com.example.myfork
+#  #    sha256CertFingerprints:
+#  #      - AA:BB:CC:...
+
+# Single sign-on through OpenID Connect providers (Keycloak, Authentik, Entra ID and others).
+# Register Catodon with the provider as a confidential client whose redirect URI is <url>/sso/oidc/<id>/callback, for example https://example.tld/sso/oidc/keycloak/callback.
+# A first sign-in creates an account, which still goes through approval when the server requires it. People who already have an account link a provider from Settings > Security.
+# Every value but `id` can be overridden from the environment, provider by provider, once the provider is listed here: MK_CONFIG_SSO_OIDC_0_CLIENTSECRET (or MK_CONFIG_SSO_OIDC_0_CLIENTSECRET_FILE) sets the first provider's secret, and MK_CONFIG_SSO_SSOONLY the switch below.
+#sso:
+#  # Hide password sign-in and local sign-up. Administrators keep signing in with their password, so the server cannot lock itself out, and a sign-up through a provider no longer needs an invitation when registration is closed.
+#  ssoOnly: false
+#  oidc:
+#    - # Lowercase letters, digits and dashes. It appears in the URLs and is stored with every linked account: never change it once people have signed in.
+#      id: keycloak
+#      # The label of the sign-in button.
+#      name: Keycloak
+#      # A linked account is recognised by this issuer and its subject at the provider, so changing the issuer, even only in its spelling, unlinks every account linked through it.
+#      issuer: https://idp.example.tld/realms/main
+#      # The client registered at the provider, and its secret, which never leaves the server. There is no clientSecretFile key: to keep the secret out of this file, leave clientSecret out and set the environment variable MK_CONFIG_SSO_OIDC_<n>_CLIENTSECRET_FILE to the path of a file holding it, <n> being the provider's position in this list from 0.
+#      clientId: catodon
+#      clientSecret: change-me
+#      # Must include openid. The e-mail address is read from the email scope.
+#      #scope: openid profile email
+#      # Attach a first sign-in to the local account holding the same address, when the provider and Catodon have both verified it. Off by default: with it on, anyone who controls an address at the provider controls the matching account here. An account with a second factor, or one that may moderate, is never attached this way and links the provider from Settings > Security instead.
+#      #linkByEmail: false
+#      # Let the provider manage roles: each value of the claim named by roleClaim (groups by default, a top-level claim of the ID token or of userinfo, holding a string or a list of strings) grants the roles listed under it, by role id (the end of the role's address in the Control Panel, quoted). At every sign-in through this provider, and when an account is created through it, each role named anywhere here is assigned when the claim grants it and unassigned when it does not, so a role named here is the provider's to manage and assigning it by hand does not last. Roles not named here are never touched. Only manual roles can be listed; a conditional role or an unknown id is skipped with a warning in the log. Whoever controls this claim at the provider gets every role mapped here, administrator included. roleClaim can be overridden from the environment (MK_CONFIG_SSO_OIDC_<n>_ROLECLAIM); roleMapping can only be written here.
+#      #roleClaim: groups
+#      #roleMapping:
+#      #  catodon-moderators: ['9xyz0abc12']
+#      #  catodon-staff: ['9xyz0abc12', '9xyz0def34']

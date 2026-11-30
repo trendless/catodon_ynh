@@ -1,1 +1,1 @@
-Ceci est une fausse description des fonctionalités de l'app
+_Catodon_ est un fork de Misskey qui rassemble les meilleures fonctionnalités de Sharkey, Firefish et Iceshrimp, et ajoute ce qu'aucun d'eux n'a : des forums compatibles Lemmy et des blogs fédérés. Le microblogging, les forums et les blogs vivent au même endroit, et ils sont conçus pour rendre les communautés plus faciles à gérer, plus faciles à comprendre et plus confortables à utiliser au quotidien.

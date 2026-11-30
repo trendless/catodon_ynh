@@ -1,3 +1,1 @@
-Ceci est une fausse doc d'admin pour cette app
-
-Le dossier d'install de l'app est `__INSTALL_DIR__`
+- Après l’installation, le « mot de passe initial » est vide ; le premier compte créé sera celui de l’administrateur.
