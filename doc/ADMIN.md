@@ -1,1 +1,0 @@
-- After installation, `initial password` is blank; first account created will be the admin.
